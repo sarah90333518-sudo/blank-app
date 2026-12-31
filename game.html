@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><title>지하주차장 배차 현황</title>
-<meta name="claude:search" content="업무용 스프레드시트처럼 보이는 주차장 탈출 슬라이딩 블록 퍼즐 게임. 다른 차를 밀어 길을 만들고 노란 내 차를 출구로 빼는 30단계 퍼즐이며, 힌트와 실행 취소, 별점 기록이 있다. Esc를 누르면 평범한 비품 구매 내역 표로 바뀐다. Parking jam, sliding car puzzle, 직장인 몰래 하는 게임.">
+<meta name="claude:search" content="업무용 스프레드시트처럼 보이는 주차장 탈출 슬라이딩 블록 퍼즐 게임. 다른 차를 밀어 길을 만들고 노란 내 차를 출구로 빼는 30단계 퍼즐이며, 힌트와 실행 취소, 별점 기록이 있다. Esc를 누르면 평범한 비품 구매 내역 표로 바뀐다. 적재현황 탭에는 떨어지는 상자를 쌓아 줄을 없애는 블록 게임이 있다. Parking jam, sliding car puzzle, 직장인 몰래 하는 게임.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{color-scheme:light;--ink:#1d2628;--mute:#5d6a6d;--line:#d5dcdd;--head:#eef2f2;--brand:#0d5560;--deep:#083f48;--tint:#e3eff0;--sel:#0d7c8c}
@@ -78,16 +78,38 @@ aside{display:grid;gap:22px}
 <aside><div><h2>단계별 기록</h2><p class="sub" id="sum"></p><div id="lv"></div></div></aside>
 </div>
 <style>#work{padding:0 0 40px;overflow-x:auto}#work table{min-width:760px;white-space:nowrap}#work h2{padding:8px 10px 0}#work .sub{padding:0 10px 6px;margin:0}</style>
+<style>
+#stack{--c:clamp(17px,calc((100dvh - 286px)/18),30px);display:grid;grid-template-columns:200px auto 200px;gap:26px;justify-content:center;padding:18px 16px 6px;align-items:start}
+#well{position:relative;border:2px solid #38474a;border-top:0;width:calc(var(--c)*10 + 4px);background:#fff}
+#wc{display:grid;grid-template-columns:repeat(10,1fr);background:var(--brand);color:#fff;text-align:center;font-weight:600;font-size:13px;line-height:24px;margin:0 -2px}
+#wg{display:grid;grid-template-columns:repeat(10,var(--c));grid-auto-rows:var(--c)}
+#wg i,#nxt i{font-style:normal;font-weight:600;font-size:11px;display:grid;place-items:center;border:1px solid var(--line);border-width:0 1px 1px 0;color:#1d2628}
+#wg .f{border-color:#38474a66}#wg .g{background:#e6ebec;box-shadow:inset 0 0 0 1px #8b9a9d}#wg .x{background:var(--sel)!important}
+#nxt{display:grid;grid-template-columns:repeat(4,24px);grid-auto-rows:24px;border:1px solid var(--line);border-width:1px 0 0 1px;width:max-content;background:#fff}
+#ov{position:absolute;inset:24px 0 0;display:grid;place-content:center;justify-items:center;gap:12px;background:#ffffffd9;text-align:center;padding:12px}
+#ov strong{font-size:18px}
+#pad{display:none}
+@media(max-width:760px){#stack{--c:clamp(17px,calc((100dvh - 350px)/18),32px);grid-template-columns:auto auto;gap:12px;padding:10px 12px}#stack .keys{display:none}#stack aside:first-child{order:2;gap:12px}#stack section{order:1}#stack aside:last-of-type{order:3;grid-column:2;grid-row:1;align-self:end}#stack aside:first-child{grid-column:2;grid-row:1}#stack h2{font-size:14px}#stack .sub{display:none}
+#pad{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;grid-column:1/-1;order:4}#pad button{min-height:48px;background:var(--tint);border:1px solid var(--line);border-radius:5px;font-weight:600;touch-action:none;user-select:none;-webkit-user-select:none}}
+</style>
+<div id="stack" hidden>
+<aside><table><thead><tr><th>구분</th><th>값</th></tr></thead><tbody><tr><td>점수</td><td class="n" id="k1">0</td></tr><tr><td>출고 줄</td><td class="n" id="k2">0</td></tr><tr><td>속도</td><td class="n" id="k3">1</td></tr><tr><td>최고</td><td class="n" id="k4">0</td></tr></tbody></table>
+<table class="keys"><thead><tr><th>키</th><th>기능</th></tr></thead><tbody><tr><td>← →</td><td>옮기기</td></tr><tr><td>↑</td><td>돌리기</td></tr><tr><td>↓</td><td>내리기</td></tr><tr><td>Space</td><td>바닥까지</td></tr><tr><td>P</td><td>일시정지</td></tr><tr><td>R</td><td>처음부터</td></tr><tr><td>Esc</td><td>숨기기</td></tr></tbody></table></aside>
+<section><h2>창고 적재 현황</h2><p class="sub">가로 한 줄을 채우면 출고돼요</p><div id="well"><div id="wc"></div><div id="wg"></div><div id="ov"><strong id="o1">적재 시작</strong><span id="o2"></span><button class="pri" id="o3">시작</button></div></div></section>
+<aside><div><h2>다음 입고</h2><p class="sub">다음에 내려올 상자</p><div id="nxt"></div></div></aside>
+<div id="pad"><button data-k="l">왼쪽</button><button data-k="t">돌리기</button><button data-k="r">오른쪽</button><button data-k="d">내리기</button><button data-k="z">바닥</button></div>
+</div>
 <div id="work" hidden><h2>1월 비품 구매 내역</h2><p class="sub">단위: 원, 부가세 별도 (예시 데이터)</p><table><thead><tr><th>번호</th><th>신청일</th><th>부서</th><th>품목</th><th>수량</th><th>단가</th><th>공급가액</th><th>부가세</th><th>합계</th><th>상태</th></tr></thead><tbody id="wb"></tbody></table></div>
 </main>
 <style>footer{display:flex;background:var(--head);border-top:1px solid var(--line);padding:0 12px env(safe-area-inset-bottom,0)}footer button{min-height:44px;padding:0 18px;border-right:1px solid var(--line)}footer .on{background:#fff;color:var(--brand);font-weight:700;box-shadow:inset 0 -3px var(--brand)}</style>
-<footer><button id="t1" class="on">주차현황</button><button id="t2">구매내역</button></footer>
+<footer><button id="t1" class="on">주차현황</button><button id="t3">적재현황</button><button id="t2">구매내역</button></footer>
 <script>
 {
+const f=n=>n.toLocaleString('ko-KR');
 const LV=[{"m": 3, "c": "212h 342h 413h 522h 103h 232v 132h"}, {"m": 4, "c": "202h 232v 113h 522h 302v 542h 252v 502h 222v 002h 022h"}, {"m": 5, "c": "202h 153v 122v 312h 012h 032h 242v"}, {"m": 5, "c": "212h 242v 312v 152v 442v 042h 012v 132h 002v"}, {"m": 6, "c": "202h 412v 142v 322h 152v 122v 033v 002h"}, {"m": 7, "c": "202h 442v 412h 023v 302v 152v 033h"}, {"m": 8, "c": "222h 122h 422v 042v 252v 002h 103v 242v 442h"}, {"m": 8, "c": "222h 533h 143v 112v 442h 032h 332v 202v"}, {"m": 9, "c": "202h 002h 142v 542h 332h 113h 513h 442h 053v 032h 303v"}, {"m": 10, "c": "212h 252v 133h 232v 402h 422h 022v 532h 342v 032h"}, {"m": 11, "c": "212h 142h 442v 102v 422h 452v 342h 032h 133v 402h"}, {"m": 12, "c": "202h 222v 152v 102h 442h 042v 122h 022h 422v 432v 502h"}, {"m": 12, "c": "202h 313h 102h 252v 033h 132v 302v 242v 142h 122v 452v 532h 012h"}, {"m": 13, "c": "212h 303h 023h 432h 122h 143v 422v 232v 352v"}, {"m": 14, "c": "222h 452v 423h 503h 242v 022h 002v 142h 042h 402h 202v 112h 532h"}, {"m": 15, "c": "212h 542h 043v 202v 052v 122h 102h 232v 022h 433h 252v 322v"}, {"m": 16, "c": "212h 502h 042h 432v 442h 542h 022h 242v 422v 302h 322h 153v"}, {"m": 17, "c": "222h 332v 442h 522h 102h 122h 342h 152v 003h 202v 542h 402v 043v"}, {"m": 18, "c": "202h 122v 252v 002v 042v 522h 422h 412v 243v 032v 542h 012h"}, {"m": 19, "c": "202h 033h 253v 342v 542h 002v 122v 403h 133h 012h 522h"}, {"m": 20, "c": "202h 542h 243v 022h 432v 222v 012v 512h 042v 152v 303v 232v"}, {"m": 21, "c": "212h 022v 322h 542h 522h 132v 153v 033h 442h 302h 412v 102v"}, {"m": 22, "c": "222h 103h 542h 402v 143v 422v 322h 213v 032v 152v 042h 352v 202v"}, {"m": 23, "c": "202h 412h 032h 512h 023v 002h 332v 302v 532h 102h 132v 142v"}, {"m": 24, "c": "202h 422h 123v 502h 522h 312v 132h 342h 003h 442v 302v 052v"}, {"m": 25, "c": "202h 322h 312v 342h 402v 042v 122v 432h 422v 003h 132v 452v"}, {"m": 26, "c": "202h 222v 002v 332h 153v 433h 042h 032v 112h 422v 502h 302h"}, {"m": 27, "c": "202h 332h 222v 302v 042v 422v 013h 132v 312v 253v 112h 432h"}, {"m": 28, "c": "202h 333h 412h 533h 042v 003h 053v 222v 433h 032v 402v"}, {"m": 30, "c": "202h 052v 252v 233v 002v 242v 042v 222v 113h 512h 542h 442h"}];
 const $=i=>document.getElementById(i),bd=$('bd');
 const PAL=['#f0b323','#8fc3e8','#f2a98f','#b9a5dd','#9ed0a0','#ee9db3','#7cc7bd','#d9c08a','#a9b8c4','#c7d67a','#e3a6d6','#90a9e0','#e8b59a','#a5d3df'];
-let lv=0,cs=[],p=[],hist=[],sel=0,done=false,rec={},hid=false;
+let mode='park',lv=0,cs=[],p=[],hist=[],sel=0,done=false,rec={},hid=false;
 try{const s=JSON.parse(localStorage.getItem('parking-sheet')||'{}');rec=s.rec||{};lv=Math.min(LV.length-1,s.lv|0)}catch(e){}
 const save=()=>{try{localStorage.setItem('parking-sheet',JSON.stringify({rec,lv}))}catch(e){}};
 const stars=(n,m)=>n<=m?3:n<=m*1.5?2:1;
@@ -121,7 +143,7 @@ function move(i,to){if(done||to==p[i])return;const from=p[i],last=hist[hist.leng
  p[i]=to;place(i);if(i==0&&to==4)return win();info()}
 function win(){done=true;const n=hist.length,m=LV[lv].m,s=stars(n,m),old=rec[lv];if(!old||n<old)rec[lv]=n;save();info('출차 완료');
  bd.querySelector('[data-i="0"]').classList.add('go');const at=lv;
- setTimeout(()=>{if(!done||lv!=at)return;$('w1').textContent=n+'번 만에 출차';$('w2').textContent='★'.repeat(s)+'☆'.repeat(3-s);$('w3').textContent=n<=m?'최소 이동으로 빼냈어요.':`최소 기록은 ${m}번이에요.`;$('nx').textContent=lv<LV.length-1?'다음 단계':'1단계로';$('win').hidden=false;if(!hid)$('nx').focus()},650)}
+ setTimeout(()=>{if(!done||lv!=at)return;$('w1').textContent=n+'번 만에 출차';$('w2').textContent='★'.repeat(s)+'☆'.repeat(3-s);$('w3').textContent=n<=m?'최소 이동으로 빼냈어요.':`최소 기록은 ${m}번이에요.`;$('nx').textContent=lv<LV.length-1?'다음 단계':'1단계로';$('win').hidden=false;if(!hid&&mode=='park')$('nx').focus()},650)}
 function undo(){if(done||!hist.length)return;const[i,q]=hist.pop();p[i]=q;sel=i;place(i);info()}
 
 // 힌트: 지금 배치에서 가장 짧은 풀이의 첫 수를 찾는다
@@ -139,11 +161,55 @@ const end=e=>{if(!dr||e.pointerId!=dr.id)return;const{i,b,q}=dr;dr=null;b.classL
 bd.addEventListener('pointerup',end);bd.addEventListener('pointercancel',end);
 bd.addEventListener('focusin',e=>{const b=e.target.closest('.car');if(b&&!dr){sel=+b.dataset.i;info()}});
 
-function hide(v){hid=v;$('play').hidden=v;$('work').hidden=!v;$('t1').className=v?'':'on';$('t2').className=v?'on':'';$('fn').textContent=v?'2027_비품_구매_내역':'2027_지하주차장_배차_현황';
- ['undo','reset','hint'].forEach(i=>$(i).hidden=v);$('hide').lastChild.textContent=v?'돌아가기':'숨기기';$('scr').scrollTop=0;if(v){$('cell').textContent='I2';$('val').textContent='=G2+H2'}else info()}
+function hide(v){hid=v;const st=mode=='stack';if(v||!st)pause();$('play').hidden=v||st;$('stack').hidden=v||!st;$('work').hidden=!v;
+ $('t1').className=!v&&!st?'on':'';$('t3').className=!v&&st?'on':'';$('t2').className=v?'on':'';$('fn').textContent=v?'2027_비품_구매_내역':st?'2027_창고_적재_현황':'2027_지하주차장_배차_현황';
+ $('undo').hidden=$('hint').hidden=v||st;$('reset').hidden=v;$('hide').lastChild.textContent=v?'돌아가기':'숨기기';$('scr').scrollTop=0;
+ if(v){$('cell').textContent='I2';$('val').textContent='=G2+H2'}else if(st)draw();else info()}
+const show=m=>{mode=m;hide(false)};
+
+// 적재 게임: 네 칸짜리 상자를 쌓아 가로줄을 채운다
+const W=10,H=18,SH=[[[0,1],[1,1],[2,1],[3,1]],[[1,0],[2,0],[1,1],[2,1]],[[1,0],[0,1],[1,1],[2,1]],[[1,0],[2,0],[0,1],[1,1]],[[0,0],[1,0],[1,1],[2,1]],[[0,0],[0,1],[1,1],[2,1]],[[2,0],[0,1],[1,1],[2,1]]],SZ=[4,0,3,3,3,3,3];
+const SC=['#f2a98f','#a9b8c4','#9ed0a0','#ee9db3','#f0b323','#b9a5dd','#7cc7bd'];
+let well,cur,bag=[],nxt,pts=0,rows=0,run=false,over=true,tm=0,busy=false,top1=0;
+try{top1=+localStorage.getItem('stack-sheet')||0}catch(e){}
+$('wc').innerHTML=[...'ABCDEFGHIJ'].map(c=>`<span>${c}</span>`).join('');$('wg').innerHTML='<i></i>'.repeat(W*H);$('nxt').innerHTML='<i></i>'.repeat(8);
+const cells=[...$('wg').children],nc=[...$('nxt').children],clean=()=>Array.from({length:H},()=>Array(W).fill(-1));well=clean();
+const pick=()=>{if(!bag.length){bag=[0,1,2,3,4,5,6];for(let i=6;i;i--){const j=Math.floor(Math.random()*(i+1));[bag[i],bag[j]]=[bag[j],bag[i]]}}return bag.pop()};
+const fits=(c,x,y)=>c.every(([a,b])=>a+x>=0&&a+x<W&&b+y<H&&(b+y<0||well[b+y][a+x]<0));
+const speed=()=>1+Math.floor(rows/10),delay=()=>Math.max(90,800*Math.pow(.84,speed()-1));
+function draw(){const out=Array(W*H).fill(null);well.forEach((r,y)=>r.forEach((v,x)=>{if(v>=0)out[y*W+x]=[v,'f']}));
+ if(cur){let g=cur.y;while(fits(cur.c,cur.x,g+1))g++;cur.c.forEach(([a,b])=>{if(b+g>=0)out[(b+g)*W+a+cur.x]=[-1,'g']});cur.c.forEach(([a,b])=>{if(b+cur.y>=0)out[(b+cur.y)*W+a+cur.x]=[cur.k,'f']})}
+ out.forEach((o,i)=>{const e=cells[i];e.className=o?o[1]:'';e.style.background=o&&o[0]>=0?SC[o[0]]:'';e.textContent=o&&o[0]>=0?(o[0]+1)*12:''});
+ nc.forEach((e,i)=>{const on=nxt!=null&&SH[nxt].some(([a,b])=>b*4+a==i);e.style.background=on?SC[nxt]:'';e.textContent=on?(nxt+1)*12:''});
+ $('k1').textContent=f(pts);$('k2').textContent=rows;$('k3').textContent=speed();$('k4').textContent=f(top1);
+ if(mode=='stack'&&!hid){$('cell').textContent=cur?'ABCDEFGHIJ'[Math.max(0,cur.x+Math.min(...cur.c.map(c=>c[0])))]+(Math.max(0,cur.y)+1):'A1';$('val').textContent=`=SUM(A1:J${H})  점수 ${f(pts)}`}}
+function overlay(t,d,b){$('ov').hidden=false;$('o1').textContent=t;$('o2').textContent=d;$('o3').textContent=b}
+function spawn(){const k=nxt;nxt=pick();cur={k,c:SH[k].map(c=>c.slice()),x:3,y:0};if(!fits(cur.c,3,0)){cur=null;run=false;over=true;clearTimeout(tm);overlay('창고가 꽉 찼어요',`${f(pts)}점, ${rows}줄 출고`,'다시 시작')}}
+function loop(){clearTimeout(tm);if(run)tm=setTimeout(()=>{act('d',1);loop()},delay())}
+function fresh(){well=clean();bag=[];nxt=pick();pts=rows=0;busy=false;over=false;run=true;$('ov').hidden=true;spawn();draw();loop()}
+function pause(){if(!run)return;run=false;clearTimeout(tm);overlay('일시정지','','계속하기')}
+function resume(){if(over)return fresh();run=true;$('ov').hidden=true;loop()}
+function score(n){pts+=n;if(pts>top1){top1=pts;try{localStorage.setItem('stack-sheet',top1)}catch(e){}}}
+function lock(){cur.c.forEach(([a,b])=>{if(b+cur.y>=0)well[b+cur.y][a+cur.x]=cur.k});cur=null;
+ const full=well.map((r,y)=>r.every(v=>v>=0)?y:-1).filter(y=>y>=0);if(!full.length){spawn();return draw()}
+ busy=true;draw();full.forEach(y=>{for(let x=0;x<W;x++)cells[y*W+x].classList.add('x')});const w=well;
+ setTimeout(()=>{if(well!=w)return;score([0,100,300,500,800][full.length]*speed());rows+=full.length;well=well.filter((_,y)=>!full.includes(y));while(well.length<H)well.unshift(Array(W).fill(-1));busy=false;spawn();draw()},140)}
+function act(k,auto){if(!run||busy||!cur)return;
+ if(k=='l'||k=='r'){const x=cur.x+(k=='l'?-1:1);if(fits(cur.c,x,cur.y))cur.x=x}
+ else if(k=='t'){const n=SZ[cur.k];if(n){const c=cur.c.map(([a,b])=>[n-1-b,a]);for(const[dx,dy]of[[0,0],[-1,0],[1,0],[0,-1],[-2,0],[2,0]])if(fits(c,cur.x+dx,cur.y+dy)){cur.c=c;cur.x+=dx;cur.y+=dy;break}}}
+ else if(k=='d'){if(fits(cur.c,cur.x,cur.y+1)){cur.y++;if(!auto)score(1)}else return lock()}
+ else if(k=='z'){let n=0;while(fits(cur.c,cur.x,cur.y+1)){cur.y++;n++}score(n*2);lock();return loop()}
+ draw()}
+function stackKey(e){if(e.ctrlKey||e.metaKey||e.altKey)return;const k={ArrowLeft:'l',ArrowRight:'r',ArrowUp:'t',ArrowDown:'d',Space:'z'}[e.code];
+ if(k){if(k=='z'&&!run&&e.target.closest('button'))return;e.preventDefault();if((k=='z'||k=='t')&&e.repeat)return;act(k)}
+ else if(e.code=='KeyP')run?pause():over||resume();else if(e.code=='KeyR')fresh()}
+$('o3').onclick=e=>{resume();e.target.blur()};
+let rp=0;const stop=()=>clearInterval(rp);
+$('pad').addEventListener('pointerdown',e=>{const k=e.target.dataset.k;if(!k)return;e.preventDefault();stop();act(k);if('lrd'.includes(k)){const t=Date.now();rp=setInterval(()=>{if(Date.now()-t>220)act(k)},60)}});
+['pointerup','pointercancel','blur'].forEach(n=>addEventListener(n,stop));addEventListener('blur',pause);document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
 const go=n=>{hide(false);load((n+LV.length)%LV.length)};
-$('undo').onclick=undo;$('reset').onclick=()=>load(lv);$('hint').onclick=hint;$('hide').onclick=()=>hide(!hid);$('t1').onclick=()=>hide(false);$('t2').onclick=()=>hide(true);$('nx').onclick=()=>go(lv+1);
-addEventListener('keydown',e=>{const k=e.key;if(k=='Escape'){e.preventDefault();return hide(!hid)}if(hid)return;
+$('undo').onclick=undo;$('reset').onclick=e=>{if(mode=='stack'){fresh();$('reset').blur()}else load(lv)};$('hint').onclick=hint;$('hide').onclick=()=>hide(!hid);$('t1').onclick=()=>show('park');$('t3').onclick=()=>show('stack');$('t2').onclick=()=>hide(true);$('nx').onclick=()=>go(lv+1);
+addEventListener('keydown',e=>{const k=e.key;if(k=='Escape'){e.preventDefault();return hide(!hid)}if(hid)return;if(mode=='stack')return stackKey(e);
  if((e.ctrlKey||e.metaKey)&&e.code=='KeyZ'){e.preventDefault();return undo()}if(e.ctrlKey||e.metaKey||e.altKey)return;
  const a={ArrowLeft:[1,-1],ArrowRight:[1,1],ArrowUp:[0,-1],ArrowDown:[0,1]}[k];
  if(a){e.preventDefault();if(done||dr)return;const c=cs[sel],[lo,hi]=range(sel),t=p[sel]+a[1];if(!!a[0]==c.h&&t>=lo&&t<=hi)move(sel,t)}
@@ -152,7 +218,6 @@ $('lv').innerHTML=LV.map((_,i)=>`<button aria-label="${i+1}단계">${i+1}<small>
 $('lv').onclick=e=>{const b=e.target.closest('button');if(b){go([...$('lv').children].indexOf(b));$('scr').scrollTop=0}};
 
 const it=[['복사용지 A4',24500],['토너 카트리지',89000],['무선 마우스',21900],['모니터 받침대',18500],['화이트보드 마커',5400],['멀티탭 6구',13800],['명함 용지',9700],['택배 상자 3호',760]],dp=['총무팀','마케팅팀','영업1팀','디자인팀','인사팀'];
-const f=n=>n.toLocaleString('ko-KR');
 $('wb').innerHTML=Array.from({length:32},(_,i)=>{const[x,u]=it[(i*5+i%3)%8],n=(i*7)%18+2,s=u*n,v=Math.round(s/10);return`<tr><td class="n">${i+1}</td><td>2027-01-${String(4+Math.floor(i/7)*7+Math.min(4,i%7)).padStart(2,'0')}</td><td>${dp[(i*3)%5]}</td><td>${x}</td><td class="n">${n}</td><td class="n">${f(u)}</td><td class="n">${f(s)}</td><td class="n">${f(v)}</td><td class="n">${f(s+v)}</td><td>${i%6==4?'검토 중':'승인'}</td></tr>`}).join('');
 
 const start=d=>{if(d&&d.p&&LV[d.lv]&&d.c==LV[d.lv].c){load(d.lv,d);if(d.hid)hide(true)}else load(lv)};
