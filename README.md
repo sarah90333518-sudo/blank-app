@@ -1,25 +1,16 @@
-# 🎈 Blank app template
+# 지하주차장 배차 현황
 
-A simple Streamlit app template for you to modify!
+스프레드시트처럼 생긴 주차장 탈출 퍼즐입니다. 다른 차를 밀어 길을 만들고 노란 "내 차"를 출구로 빼면 됩니다. 총 30단계입니다.
 
-[![Open in Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://blank-app-template.streamlit.app/)
+- 이동: 차를 끌거나, 차를 고른 뒤 방향키
+- 숨기기: Esc 키나 "숨기기" 버튼
+- 기록은 플레이한 브라우저에만 저장됩니다
 
-### How to run it on your own machine
-
-Prerequisite: install `uv` if you don't already have it.
+## 실행하기
 
 ```
-$ curl -LsSf https://astral.sh/uv/install.sh | sh
+uv sync
+uv run streamlit run streamlit_app.py
 ```
 
-1. Sync the dependencies
-
-   ```
-   $ uv sync
-   ```
-
-2. Run the app
-
-   ```
-   $ uv run streamlit run streamlit_app.py
-   ```
+`streamlit_app.py`는 화면을 띄우는 앱이고, 게임은 `game.html`에 있습니다.
